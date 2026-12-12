@@ -14,6 +14,15 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 <!--- advent_readme_stars table --->
 
 <!--- benchmarking table --->
+## Benchmarks
+
+| Day | Part 1 | Part 2 |
+| :---: | :---: | :---:  |
+| [Day 1](./src/bin/01.rs) | `35.9µs` | `32.0µs` |
+| [Day 2](./src/bin/02.rs) | `3.6µs` | `2.3µs` |
+
+**Total: 0.07ms**
+<!--- benchmarking table --->
 
 ---
 
