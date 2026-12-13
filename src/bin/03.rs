@@ -16,59 +16,59 @@ fn parse_input(input: &str) -> Option<Mat<char>> {
     }
 }
 
-pub fn part_one(input: &str) -> Option<u64> {
+fn solve(input: &str, with_rotation: bool) -> Option<u64> {
     let grid = parse_input(input)?;
+    let mut trees = Vec::new();
+    let mut tree_by_index = Mat::with_value(grid.cols() + 1, grid.rows(), 0usize);
+    for r in 0..grid.rows() {
+        for c in 0..grid.cols() {
+            tree_by_index[(r, c)] = trees.len();
+            if grid[(r, c)] == '#' {
+                trees.push((r, c));
+            }
+        }
+        tree_by_index[(r, grid.cols())] = trees.len();
+    }
     let mut num_squares = 0;
-    for x in 0..grid.cols() {
-        for y in 0..grid.rows() {
-            if grid[(x, y)] == '#' {
-                let max_size = std::cmp::min(grid.cols() - x, grid.rows() - y);
-                for size in 1..max_size {
-                    if (grid[(x + size, y)] == '#')
-                        & (grid[(x, y + size)] == '#')
-                        & (grid[(x + size, y + size)] == '#')
-                    {
-                        num_squares += 1;
-                    }
-                }
+    for &(r, c) in trees.iter() {
+        let max_row = if with_rotation {
+            // r2 - r <= c
+            (r + c + 1).min(grid.rows())
+        } else {
+            r + 1
+        };
+        for r2 in r..max_row {
+            // c2 > c
+            let start_col = (c + 1).min(grid.cols());
+            // c_offset + r_offset + r < grid.rows()
+            // c + c_offset + r2 < c + grid.rows()
+            // c2 + r2 < c + grid.rows()
+            // c2 < c + grid.rows() - r2
+            let end_col = (c + grid.rows() - r2).min(grid.cols());
+
+            for &(_, c2) in &trees[tree_by_index[(r2, start_col)]..tree_by_index[(r2, end_col)]] {
+                let side_c = c2 - c;
+                let side_r = r2 - r;
+                num_squares += if (grid[(r + side_c, c - side_r)] == '#')
+                    & (grid[(r2 + side_c, c2 - side_r)] == '#')
+                {
+                    // println!("found square!");
+                    1
+                } else {
+                    0
+                };
             }
         }
     }
     Some(num_squares)
 }
 
-pub fn part_two(input: &str) -> Option<u64> {
-    let grid = parse_input(input)?;
-    let mut trees = Vec::new();
-    for r in 0..grid.rows() {
-        for c in 0..grid.cols() {
-            if grid[(r, c)] == '#' {
-                trees.push((r, c));
-            }
-        }
-    }
-    let mut num_squares = 0;
-    for (i, &(r, c)) in trees.iter().enumerate() {
-        // all subsequent trees are on the same row or below
-        for &(r2, c2) in &trees[i..] {
-            // only try trees strictly on the right
-            if c2 > c {
-                let side_c = c2 - c;
-                let side_r = r2 - r;
+pub fn part_one(input: &str) -> Option<u64> {
+    solve(input, false)
+}
 
-                // ensure the square is within the grid
-                if (side_r <= c)
-                    && (r + side_c + side_r < grid.rows())
-                    && (c + side_c - side_r < grid.cols())
-                    && ((grid[(r + side_c + side_r, c + side_c - side_r)] == '#')
-                        & (grid[(r + side_c, c - side_r)] == '#'))
-                {
-                    num_squares += 1;
-                }
-            }
-        }
-    }
-    Some(num_squares)
+pub fn part_two(input: &str) -> Option<u64> {
+    solve(input, true)
 }
 
 #[cfg(test)]
