@@ -28,5 +28,8 @@ pico-args = "0.5.0"
 tinyjson = "2.5.1"
 
 # Solution dependencies
+num-integer = "0.1.47"
+rand = "0.10.5"
+thiserror = "2.0.21"
 # anyhow = "1.0.105"
 # chumsky = "0.14.2"
