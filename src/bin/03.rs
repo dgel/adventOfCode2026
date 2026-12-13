@@ -29,37 +29,41 @@ fn solve(input: &str, with_rotation: bool) -> Option<u64> {
         }
         tree_by_index[(r, grid.cols())] = trees.len();
     }
-    let mut num_squares = 0;
-    for &(r, c) in trees.iter() {
-        let max_row = if with_rotation {
-            // r2 - r <= c
-            (r + c + 1).min(grid.rows())
-        } else {
-            r + 1
-        };
-        for r2 in r..max_row {
-            // c2 > c
-            let start_col = (c + 1).min(grid.cols());
-            // c_offset + r_offset + r < grid.rows()
-            // c + c_offset + r2 < c + grid.rows()
-            // c2 + r2 < c + grid.rows()
-            // c2 < c + grid.rows() - r2
-            let end_col = (c + grid.rows() - r2).min(grid.cols());
+    let num_squares = trees
+        .iter()
+        .map(|&(r, c)| {
+            let max_row = if with_rotation {
+                // r2 - r <= c
+                (r + c + 1).min(grid.rows())
+            } else {
+                r + 1
+            };
+            let mut num_squares = 0;
+            for r2 in r..max_row {
+                // c2 > c
+                let start_col = (c + 1).min(grid.cols());
+                // c_offset + r_offset + r < grid.rows()
+                // c + c_offset + r2 < c + grid.rows()
+                // c2 + r2 < c + grid.rows()
+                // c2 < c + grid.rows() - r2
+                let end_col = (c + grid.rows() - r2).min(grid.cols());
 
-            for &(_, c2) in &trees[tree_by_index[(r2, start_col)]..tree_by_index[(r2, end_col)]] {
-                let side_c = c2 - c;
-                let side_r = r2 - r;
-                num_squares += if (grid[(r + side_c, c - side_r)] == '#')
-                    & (grid[(r2 + side_c, c2 - side_r)] == '#')
+                for &(_, c2) in &trees[tree_by_index[(r2, start_col)]..tree_by_index[(r2, end_col)]]
                 {
-                    // println!("found square!");
-                    1
-                } else {
-                    0
-                };
+                    let side_c = c2 - c;
+                    let side_r = r2 - r;
+                    num_squares += if (grid[(r + side_c, c - side_r)] == '#')
+                        & (grid[(r2 + side_c, c2 - side_r)] == '#')
+                    {
+                        1
+                    } else {
+                        0
+                    };
+                }
             }
-        }
-    }
+            num_squares
+        })
+        .sum();
     Some(num_squares)
 }
 
