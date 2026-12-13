@@ -40,8 +40,8 @@ pub fn part_one(input: &str) -> Option<u64> {
 pub fn part_two(input: &str) -> Option<u64> {
     let grid = parse_input(input)?;
     let mut trees = Vec::new();
-    for c in 0..grid.cols() {
-        for r in 0..grid.rows() {
+    for r in 0..grid.rows() {
+        for c in 0..grid.cols() {
             if grid[(r, c)] == '#' {
                 trees.push((r, c));
             }
